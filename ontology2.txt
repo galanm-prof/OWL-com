@@ -1,0 +1,10 @@
+Ontology
+      ClassAssertion(Person Mary)
+      SubClassOf(Woman Person)
+      SubClassOf(HappyWoman
+         ObjectIntersectionOf(Woman ObjectAllValuesFrom(hasChild Happy)))
+      SubClassOf(Mother Woman)
+      ClassAssertion(Person John)
+      EquivalentClasses(HappyMother
+           ObjectIntersectionOf(Mother ObjectAllValuesFrom(hasChild Happy)))
+

@@ -1,0 +1,7 @@
+Theory
+     Person(Mary)
+     forall x0 (Woman(x0) implies Person(x0))
+     forall x1 (HappyWoman(x1) implies (Woman(x1) and forall x2 (hasChild(x1, x2) implies Happy(x2))))
+     forall x3 (Mother(x3) implies Woman(x3))
+     Person(John)
+     forall x4 (HappyMother(x4) equiv (Mother(x4) and forall x5 (hasChild(x4, x5) implies Happy(x5))))

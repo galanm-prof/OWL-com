@@ -1,0 +1,45 @@
+Reasoning and Design Decisions
+This section justifies the design of the visitor, as requested.
+The construction of the ANTLR/Java visitor for compiling OWL to first-order logic
+was guided by several key design decisions to ensure correctness, clarity, and
+maintainability.
+Adoption of the Visitor Pattern: The visitor pattern is natively supported by ANTLR
+and is the ideal choice for this type of translation task. It allows for the
+separation of the grammar definition from the translation logic. Each visit method in
+the FOLVisitor class corresponds directly to a rule in the OWL grammar, providing a
+clean and organized structure where the logic for translating each specific OWL
+construct is encapsulated in its own method.
+
+Stateful Visitor for Context Management: A core challenge in this translation is
+handling the subject of a class expression, which can be an individual (like "Mary")
+in an assertion or a bound variable (like "x0") in a quantified formula. To manage this,
+a stateful visitor was implemented.
+An instance variable, currentSubject, holds the name of the individual or variable
+being processed.
+When a visitor method for a quantified declaration (e.g., visitSubclass) is entered,
+it generates a new variable, saves the old context, and sets currentSubject to the
+new variable before visiting its children.
+Upon completion, it restores the previous context, ensuring that nested declarations
+do not interfere with each other. This stateful approach provides a simple and
+effective mechanism for passing the required context down the parse tree.
+
+Recursive Translation of Class Expressions: The design fully leverages the recursive
+nature of the visitor pattern to handle nested class expressions. The translation
+function F(C, x) is implemented by the collection of visit methods for class_expr
+subtypes. For example, the visitIntersection method translates an ObjectIntersectionOf
+by recursively calling visit on each of its child class expressions and then joining
+the results with the "and" connective. This compositional approach directly mirrors
+the recursive definition of the translation specified in the problem.
+Dynamic Variable Generation: To correctly translate nested quantifiers, such as an
+ObjectAllValuesFrom inside an EquivalentClasses declaration, a mechanism for
+generating fresh, non-conflicting variable names is essential. A simple integer
+counter (varCounter) is used to generate new variables like x0, x1, x2, etc. This
+guarantees that a variable introduced in an inner scope will not clash with a variable
+from an outer scope, preserving the logical integrity of the translated theory.
+
+Direct Implementation of the Formalism: The logic within each visitor method is a
+direct and transparent implementation of the formal translation rules provided.
+For instance, visitSubclass constructs the forall x (... implies ...) structure,
+and visitUniversal_restriction builds the forall y (P(x,y) implies ...) formula.
+This direct mapping between the specification and the code ensures the compiler's
+correctness and makes the implementation easy to verify against the requirements.

@@ -1,0 +1,126 @@
+OWL is a language designed to express ontologies on the web. An ontology is
+a set of declarations that describe a domain of interest. In this exercise, we
+consider four types of declarations:
+
+Class assertions: formalize an individual's membership in a class of individuals.
+Example: ClassAssertion("Person Mary") // Mary is a person
+ClassAssertion("Woman Mary") // Mary is a woman
+
+Property assertions: formalize a specific relationship between two individuals.
+Example: ObjectPropertyAssertion("hasWife John Mary") // Mary is John's wife
+
+Class hierarchy: formalize an inclusion relationship between two classes of individuals.
+Example: SubClassOf("Mother Woman") // Every mother is a woman
+
+Class definition: formalizes the definition of a primitive class.
+Example: EquivalentClasses(Person Human) //person (primitive class) equivalent to human being
+
+Besides primitive classes such as Woman or Person, OWL has additional operators
+to formalize the class concept of individual. These operators are intersection,
+union, complement, and universal or existential constraints on property:
+
+Examples:
+// Individuals who are women and mothers
+ObjectIntersectionOf(Woman Mother)
+// Individuals who are fathers, mothers, or grandparents
+ObjectUnionOf(Father Mother GrandFather)
+// Individuals who are not parents
+ObjectComplementOf(Father)
+// Individuals with at least one happy child
+ObjectSomeValuesFrom(hasChild Happy)
+// Individuals with all their children happy
+ObjectAllValuesFrom(hasChild Happy)
+
+OWL ontology example:
+
+ClassAssertion(Person Mary) // Mary is a person
+SubClassOf(Woman Person) // Every woman is a person
+SubClassOf(Mother Woman) // Every mother is a woman
+ClassAssertion(Person John) // John is a person
+// A happy mother is a mother with all her children happy
+SubClass(HappyMother)
+ObjectIntersectionOf(Mother)
+ObjectAllValuesFrom(hasChild Happy)))
+
+-----------------------------------------------------------------------
+Construct a visitor Antlr/Java v4 for an OWL ontology compiler to first-order
+logic theory. OWL ontology compilation is defined as the translation of each
+declaration into an equivalent first-order logical formula.
+--------------------------------------------------------------------------
+The solution must consider the following relevant design decisions:
+
+(1) The translation is formally defined as follows:
+
+(a) ClassAssertion(C I) is equivalent to the formula F(C,I)
+(b) ObjectPropertyAssertion(P I1 I2) is equivalent to the predicate P(I1,I2)
+(c) SubClassOf(C1 C2) is equivalent to the logical formula for all x (F(C1,x)
+     implies F(C2,x)).
+(d) EquivalentClasses(C1 C2) is equivalent to the logical formula
+    for all x (F(C1,x) is equivalent to F(C2,x)).
+
+Where: F(C,x) = C(x) if C is a primitive class.
+       F(ObjectSomeValuesFrom(P C), x)= exists and (P(x,y) and F(C,y)) where y is
+                                            a new variable.
+       F(ObjectAllValuesFrom(P C), x)= forall and (P(x,y) implies F(C,y)) where y is
+                                         a new variable.
+       F(ObjectUnionOf(C1,…,Cn), x)= (F(C1, x) or … or F(Cn, x)).
+       F(ObjectIntersectionOf(C1,…,Cn), x)= (F(C1, x) and … and F(Cn, x)).
+       F(ObjectComplementOf(C), x)= not F(C, x).
+---------------------------------------------------------------
+Translation example:
+
+(ontology)
+Ontology
+      ClassAssertion(Person Mary)
+       SubClassOf(WomanPerson)
+       SubClassOf(Mother Woman)
+       ClassAssertion(Person John)
+       EquivalentClasses(HappyMother
+           ObjectIntersectionOf(Mother ObjectAllValuesFrom(hasChild Happy)))
+
+(first order theory)
+Theory
+     Person(Mary)
+     forall x0 (Woman(x0) implies Person(x0))
+     forall x0 (Mother(x0) implies Woman(x0))
+     Person(John)
+     forall x0 (HappyMother(x0) equiv Mother(x0) and
+          forall x1 (hasChild(x0,x1) implies Happy(x1)))
+--------------------------------------------------------------------------------------
+
+The visitor must be based on the following grammar:
+
+ontology: ONTOLOGY (declaration)* EOF;
+declaration: class_assertion
+  | property_assertion
+  | subclass
+  | definition
+  ;
+
+class_assertion:
+   CLASS_ASSERTION OPENPARENTHESES class individual CLOSEDPARENTHESES;
+property_assertion:
+   OBJECT_PROPERTY_ASSERTION OPENPARENTHESES property individual individual CLOSEDPARENTHESES;
+subclass: SUB_CLASS_OF OPENPARENTHESES class class CLOSEDPARENTHESES;
+definition: EQUIVALENT_CLASSES OPENPARENTHESES primitive_class class CLOSEDPARENTHESES;
+individual: IDENT;
+property: IDENT;
+class: primitive_class
+| existential_restriction
+| universal_restriction
+| union
+| intersection
+| complement
+;
+primitive_class: IDENT;
+existential_restriction:
+   OBJECT_SOME_VALUES_FROM OPENPARENTHESES property class CLOSEDPARENTHESES;
+universal_restriction:
+   OBJECT_ALL_VALUES_FROM OPENPARENTHESES property class CLOSEDPARENTHESES;
+union: OBJECT_UNION_OF OPENPARENTHESES class (class)+ CLOSEDPARENTHESES;
+intersection:
+   OBJECT_INTERSECTION_OF OPENPARENTHESES class (class)+ CLOSEDPARENTHESES;
+complement: OBJECT_COMPLEMENT_OF OPENPARENTHESES class CLOSEDPARENTHESES;
+
+Finally, construct a reasoning containing the main design decisions in order to
+justify that the construction problem has been solved.
